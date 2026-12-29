@@ -21,6 +21,16 @@ Es un proyecto personal para un PocketCHIP real. La estética es un homenaje de 
 |---|---|
 | ![Menú de energía](screenshots/04-power-menu.png) | ![Confirmación](screenshots/05-power-confirm.png) |
 
+### Apps con tema NERV
+
+| Terminal | Navegador (`lynx`) |
+|---|---|
+| ![Terminal](screenshots/06-terminal.png) | ![Navegador lynx](screenshots/07-navegador-lynx.png) |
+
+| Write (`leafpad`) |
+|---|
+| ![Write](screenshots/08-write.png) |
+
 ---
 
 ## Aplicaciones
