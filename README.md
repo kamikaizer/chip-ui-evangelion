@@ -29,14 +29,23 @@ El launcher abre las aplicaciones de la imagen de fábrica del PocketCHIP, más 
 
 | App | Acción |
 |---|---|
-| Terminal | `vala-terminal` |
+| Terminal | `vala-terminal` con paleta NERV (ámbar sobre negro) |
 | PICO-8 | `pico8` |
 | Sunvox (música) | `sunvox` |
-| Write (editor) | `leafpad` |
+| Write (editor) | `leafpad` con tema NERV (gtkrc) |
 | **Config** | pantalla interna de configuración (no lanza proceso) |
-| Navegador | `firefox-esr` |
+| Navegador | `lynx` (de texto) dentro de la terminal temática |
 
 Se editan en la lista `APPS` de `psyhome.py` (código, etiqueta y comando). La app con comando `["@config"]` abre la pantalla de ajustes en lugar de lanzar un programa.
+
+### Estética coherente (tema NERV)
+
+Las apps de texto comparten la paleta ámbar-sobre-negro:
+
+- **Terminal y navegador** usan `vala-terminal` con `-fc` (texto ámbar `#ffc448`) y `-bc` (fondo negro); el navegador es **`lynx -nocolor`** (monocromo ámbar) apuntando a DuckDuckGo Lite.
+- **Write** (`leafpad`) se lanza con `GTK2_RC_FILES=~/.nerv-gtkrc`, un tema GTK2 (incluido como `tools/nerv-gtkrc`) que pinta menús y área de texto en ámbar/negro.
+
+`lynx` se instala desde el archivo de Debian jessie: `sudo apt-get install -y --force-yes lynx`.
 
 ## Configuración
 

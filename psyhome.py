@@ -36,14 +36,20 @@ FOLDERS = [
     (u"VIDEOS",    u"\u52D5\u753B", os.path.join(HOME, "Videos")),
     (u"DOCUMENTOS",u"\u6587\u66F8", os.path.join(HOME, "Documents")),
 ]
+# paleta NERV para las terminales (valores 0-65535): ambar #ffc448 sobre negro
+_TFG = ["-fc", "65535", "50372", "18504"]
+_TBG = ["-bc", "0", "0", "0"]
+_GTKRC = "GTK2_RC_FILES=" + os.path.join(HOME, ".nerv-gtkrc")  # tema NERV para apps GTK2
+
 # apps por defecto de la imagen del PocketCHIP: (codigo, etiqueta, comando)
 APPS = [
-    (u"CMD", u"TERMINAL",  ["vala-terminal", "-fs", "8", "-g", "20", "20"]),
+    (u"CMD", u"TERMINAL",  ["env", _GTKRC, "vala-terminal", "-fs", "8"] + _TFG + _TBG + ["-g", "20", "20"]),
     (u"P-8", u"PICO-8",    ["/usr/bin/pico8"]),
     (u"MUS", u"SUNVOX",    ["sunvox"]),
-    (u"TXT", u"WRITE",     ["leafpad"]),
+    (u"TXT", u"WRITE",     ["env", _GTKRC, "leafpad"]),
     (u"CFG", u"CONFIG",    ["@config"]),   # pantalla interna de ajustes (no lanza proceso)
-    (u"WEB", u"NAVEGADOR", ["firefox-esr"]),
+    (u"WEB", u"NAVEGADOR", ["env", _GTKRC, "vala-terminal", "-fs", "9"] + _TFG + _TBG
+                           + ["-e", "lynx", "-nocolor", "https://lite.duckduckgo.com/lite/"]),
 ]
 JPNAME = {
     u"CMD": u"\u7AEF\u672B",  # 端末  terminal

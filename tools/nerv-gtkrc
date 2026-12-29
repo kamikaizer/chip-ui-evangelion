@@ -1,0 +1,21 @@
+# Tema NERV (ambar sobre negro) para apps GTK2 como leafpad
+style "nerv" {
+  base[NORMAL]      = "#000000"
+  base[ACTIVE]      = "#1a0d00"
+  base[SELECTED]    = "#5a0606"
+  base[INSENSITIVE] = "#000000"
+  text[NORMAL]      = "#ffc448"
+  text[ACTIVE]      = "#ffc448"
+  text[SELECTED]    = "#000000"
+  text[INSENSITIVE] = "#8a5a10"
+  bg[NORMAL]        = "#140a00"
+  bg[ACTIVE]        = "#241100"
+  bg[PRELIGHT]      = "#5a0606"
+  bg[SELECTED]      = "#5a0606"
+  bg[INSENSITIVE]   = "#0a0500"
+  fg[NORMAL]        = "#ffc448"
+  fg[PRELIGHT]      = "#ffffff"
+  fg[SELECTED]      = "#ffffff"
+  fg[INSENSITIVE]   = "#8a5a10"
+}
+class "GtkWidget" style "nerv"
