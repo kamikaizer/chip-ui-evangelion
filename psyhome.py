@@ -222,7 +222,9 @@ class Home(object):
         bx = clk.x + (clk.w - (bw + 4 + mw)) // 2
         self.screen.blit(self.f_clk.render(hms, True, (70, 10, 10)), (bx + 2, top + 2))
         self.screen.blit(self.f_clk.render(hms, True, ACC), (bx, top))
-        self.screen.blit(self.f_med.render(mss, True, AMB2), (bx + bw + 4, cy + bh // 2 - mh - 2))
+        # alinear los milisegundos por LINEA BASE con los digitos grandes
+        base_y = top + self.f_clk.get_ascent()
+        self.screen.blit(self.f_med.render(mss, True, AMB2), (bx + bw + 4, base_y - self.f_med.get_ascent()))
 
         # --- panel derecho: sincro (bateria) + fecha ---
         pr = pygame.Rect(308, 22, 166, 30); self.brackets(pr, BORD, 7, 2)
