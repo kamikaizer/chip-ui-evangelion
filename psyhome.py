@@ -103,6 +103,9 @@ class Home(object):
         self.cfg_sel = 0; self.crects = []
         self.bl_max = 10; self.bright = 8; self.vol = 0
         self.net_cache = (u"---", u"", u"---")
+        # gestor de apps abiertas (ESC en el launcher)
+        self.tasks = None; self.tk_sel = 0; self.tk_items = []; self.tkrects = []
+        self._closing = set()
         try: signal.signal(signal.SIGUSR1, self._on_power_signal)
         except Exception: pass
 
@@ -278,11 +281,25 @@ class Home(object):
 
         if self.power: self.draw_power()
         if self.cfg: self.draw_config()
+        if self.tasks: self.draw_tasks()
         self.screen.blit(self.scan, (0, 0))
         pygame.display.flip()
 
     # ---- acciones ----
-    def launch(self, cmd, name):
+    def _pids_named(self, name):
+        try: return set(os.popen("pgrep -x %s 2>/dev/null" % name).read().split())
+        except Exception: return set()
+
+    def _has_win_of(self, pids):
+        if not pids: return False
+        try:
+            for ln in os.popen("wmctrl -lp 2>/dev/null").read().splitlines():
+                p = ln.split(None, 4)
+                if len(p) >= 3 and p[2] in pids: return True
+        except Exception: pass
+        return False
+
+    def launch(self, cmd, name, wait_window=None):
         try:
             child = subprocess.Popen(cmd, env=dict(os.environ, HOME=HOME))
         except Exception:
@@ -290,7 +307,16 @@ class Home(object):
         # mostrar aviso, liberar la pantalla y esperar a que la app termine
         self.flash(u"Abriendo %s..." % name); self.draw(); pygame.time.delay(250)
         pygame.display.quit()
-        try: child.wait()
+        try:
+            if wait_window:
+                # apps tipo daemon (pcmanfm): esperar a que su VENTANA aparezca y luego se cierre
+                t0 = time.time()
+                while time.time() - t0 < 4 and not self._has_win_of(self._pids_named(wait_window)):
+                    time.sleep(0.2)
+                while self._has_win_of(self._pids_named(wait_window)):
+                    time.sleep(0.4)
+            else:
+                child.wait()
         except Exception: pass
         pygame.display.init()
         self._open_screen()
@@ -301,7 +327,7 @@ class Home(object):
         try:
             if not os.path.isdir(path): os.makedirs(path)
         except Exception: pass
-        self.launch(["pcmanfm", path], lbl)
+        self.launch(["pcmanfm", path], lbl, wait_window="pcmanfm")
 
     def activate(self, i):
         if i < self.nfold: self.open_folder(i); return
@@ -332,6 +358,7 @@ class Home(object):
         self._setrc(row, col)
 
     def on_tap(self, pos):
+        if self.tasks: self.tasks_tap(pos); return
         if self.cfg: self.config_tap(pos); return
         if self.power: self.power_tap(pos); return
         for r, act in self.rects:
@@ -341,6 +368,7 @@ class Home(object):
                 return
 
     def on_key(self, e):
+        if self.tasks: self.tasks_key(e); return
         if self.cfg: self.config_key(e); return
         if self.power: self.power_key(e); return
         if e.key == pygame.K_RIGHT: self.nav(1, 0)
@@ -348,6 +376,7 @@ class Home(object):
         elif e.key == pygame.K_DOWN: self.nav(0, 1)
         elif e.key == pygame.K_UP: self.nav(0, -1)
         elif e.key in (pygame.K_RETURN, pygame.K_SPACE): self.activate(self.sel)
+        elif e.key == pygame.K_ESCAPE: self.open_tasks()   # gestor de apps abiertas
 
     # ---- menu de energia (boton de encendido) ----
     def _on_power_signal(self, *a):
@@ -577,6 +606,79 @@ class Home(object):
                 if a[0] == "net": self.cfg_sel = a[1]; self.config_net_choose(a[1]); return
                 if a[0] == "cfg": self.cfg_sel = a[1]; self.config_choose(a[1]); return
         return
+
+    # ---- gestor de apps abiertas (ESC en el launcher) ----
+    def list_windows(self):
+        items = []
+        try:
+            for ln in os.popen("wmctrl -lp 2>/dev/null").read().splitlines():
+                p = ln.split(None, 4)
+                if len(p) < 4: continue
+                wid, pid = p[0], p[2]
+                title = p[4] if len(p) >= 5 else u""
+                if "pocket-home" in title: continue   # el propio launcher
+                items.append((wid, pid, title or u"(sin titulo)"))
+        except Exception: pass
+        return items
+
+    def open_tasks(self):
+        self.tk_items = self.list_windows(); self.tk_sel = 0
+        self._closing = set(); self.tasks = "list"
+
+    def close_task(self, idx):
+        if not self.tk_items or idx < 0 or idx >= len(self.tk_items): return
+        wid, pid, title = self.tk_items[idx]
+        if wid in self._closing and pid.isdigit():
+            os.system("kill -9 %s 2>/dev/null" % pid)      # forzar si no cerro al 1er intento
+        else:
+            os.system("wmctrl -ic %s 2>/dev/null" % wid)   # cierre amable
+            self._closing.add(wid)
+        time.sleep(0.25)
+        self.tk_items = self.list_windows()
+        live = set(w for w, _, _ in self.tk_items)
+        self._closing = set(w for w in self._closing if w in live)
+        if self.tk_sel >= len(self.tk_items): self.tk_sel = max(0, len(self.tk_items) - 1)
+
+    def draw_tasks(self):
+        self.tkrects = []
+        ov = pygame.Surface((W, H)); ov.set_alpha(190); ov.fill((0, 0, 0)); self.screen.blit(ov, (0, 0))
+        pw = pygame.Rect(40, 30, 400, 212); pygame.draw.rect(self.screen, BGD, pw); self.brackets(pw, ACC, 12, 2)
+        self.hazard(pygame.Rect(pw.x + 7, pw.y + 7, pw.w - 14, 5), ACC)
+        self.hazard(pygame.Rect(pw.x + 7, pw.bottom - 12, pw.w - 14, 5), ACC)
+        self.jp(u"\u30BF\u30B9\u30AF", 13, ACC, pw.x + 14, pw.y + 12)  # タスク
+        self.text("APPS ABIERTAS", self.f_med, AMB2, pw.x + 46, pw.y + 12)
+        if not self.tk_items:
+            self.text(u"\u2014 sin apps abiertas \u2014", self.f_sm, DIM, pw.centerx, pw.centery - 6, center=True)
+        else:
+            y0 = pw.y + 44
+            for i, (wid, pid, title) in enumerate(self.tk_items[:5]):
+                r = pygame.Rect(pw.x + 16, y0 + i * 30, pw.w - 32, 26)
+                sel = (self.tk_sel == i)
+                brc = (ACC if self.blink else AMB2) if sel else BORD
+                pygame.draw.rect(self.screen, (36, 14, 0) if sel else (16, 8, 0), r)
+                pygame.draw.rect(self.screen, brc, r, 2)
+                t = title if len(title) <= 38 else title[:37] + u"\u2026"
+                self.text(t, self.f_sm, AMB2 if sel else TXT, r.x + 10, r.centery - 7)
+                if wid in self._closing:
+                    self.text(u"cerrando\u2026", self.f_tiny, ACC, r.right - 10, r.centery - 5, right=True)
+                self.tkrects.append((r, i))
+        self.text(u"Enter: cerrar  (otra vez: forzar)   \u00b7   ESC: volver",
+                  self.f_tiny, DIM, pw.centerx, pw.bottom - 15, center=True)
+
+    def tasks_key(self, e):
+        if e.key == pygame.K_ESCAPE: self.tasks = None; return
+        n = len(self.tk_items)
+        if n == 0: return
+        if e.key in (pygame.K_DOWN, pygame.K_RIGHT): self.tk_sel = (self.tk_sel + 1) % n
+        elif e.key in (pygame.K_UP, pygame.K_LEFT): self.tk_sel = (self.tk_sel - 1) % n
+        elif e.key in (pygame.K_RETURN, pygame.K_SPACE): self.close_task(self.tk_sel)
+
+    def tasks_tap(self, pos):
+        for r, i in self.tkrects:
+            if r.collidepoint(pos):
+                if self.tk_sel == i: self.close_task(i)
+                else: self.tk_sel = i
+                return
 
     def quit(self): pygame.quit(); sys.exit(0)
 

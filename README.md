@@ -2,7 +2,7 @@
 
 Un *launcher* con estética **Evangelion / NERV** para el **PocketCHIP** (Debian 8 "jessie", pantalla táctil de 480×272), escrito en **Python 2.7 + pygame 1.9 (SDL 1.2)**.
 
-**`psyhome.py`** reemplaza a `pocket-home`: reloj grande tipo MAGI, indicador de red/batería, accesos a carpetas y a las **aplicaciones que trae por defecto la imagen del PocketCHIP**, mostradas como cajas de advertencia. El ítem seleccionado **parpadea**; incluye una **pantalla de configuración** (brillo, volumen y red) con el mismo estilo NERV, y el **botón de encendido** abre un menú de energía (apagar / reiniciar) con confirmación.
+**`psyhome.py`** reemplaza a `pocket-home`: reloj grande tipo MAGI, indicador de red/batería, accesos a carpetas y a las **aplicaciones que trae por defecto la imagen del PocketCHIP**, mostradas como cajas de advertencia. El ítem seleccionado **parpadea**; incluye una **pantalla de configuración** (brillo, volumen y red) con el mismo estilo NERV, un **gestor de apps abiertas** (tecla **ESC** en el launcher: lista las ventanas abiertas y permite cerrarlas) y el **botón de encendido** abre un menú de energía (apagar / reiniciar) con confirmación.
 
 Es un proyecto personal para un PocketCHIP real. La estética es un homenaje de fan a la interfaz de *Neon Genesis Evangelion*; no está afiliado ni respaldado por sus autores.
 
@@ -17,9 +17,13 @@ Es un proyecto personal para un PocketCHIP real. La estética es un homenaje de 
 |---|---|
 | ![Configuración](screenshots/02-config.png) | ![Red](screenshots/03-config-net.png) |
 
-| Menú de energía (botón de encendido) | Confirmación |
+| Menú de energía (botón de encendido) | Gestor de apps abiertas (ESC) |
 |---|---|
-| ![Menú de energía](screenshots/04-power-menu.png) | ![Confirmación](screenshots/05-power-confirm.png) |
+| ![Menú de energía](screenshots/04-power-menu.png) | ![Gestor de apps](screenshots/09-gestor-apps.png) |
+
+| Confirmación de energía |
+|---|
+| ![Confirmación](screenshots/05-power-confirm.png) |
 
 ### Apps con tema NERV
 
